@@ -1,0 +1,34 @@
+name: Fail Fast Test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  linux-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test Linux fail-fast behavior
+        run: |
+          echo "Step 1: This will print"
+          false
+          echo "Step 2: This will NOT print on Linux (due to bash -e)"
+
+  windows-test:
+    runs-on: windows-latest
+    steps:
+      - name: Test Windows fail-fast behavior
+        run: |
+          Write-Host "Step 1: This will print"
+          cmd /c "exit 1"
+          Write-Host "Step 2: This WILL print on Windows (PowerShell continues after native command failure)"
+
+  linux-override:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test Linux with fail-fast disabled
+        shell: bash {0}
+        run: |
+          echo "Step 1: This will print"
+          false
+          echo "Step 2: This WILL print (bash -e disabled)"
